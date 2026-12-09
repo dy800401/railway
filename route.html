@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Explore discontinued and suspended rail sections in Japan, replacement transport, and historical station ridership.">
+<title>Route details | Japan Railway Time Atlas</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css?v=16">
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script src="national-network.js" defer></script>
+<script src="national-coast.js" defer></script>
+<script src="replacements.js?v=14" defer></script>
+<script src="cases.js" defer></script>
+<script src="station-archive.js" defer></script>
+<script src="station-history.js" defer></script>
+<script src="passenger-counts.js" defer></script>
+<script src="passenger-east.js" defer></script>
+<script src="passenger-sources.js" defer></script>
+<script src="english-names.js" defer></script>
+<script src="travel-data.js" defer></script>
+<script src="public-transport.js" defer></script>
+<script src="rail-alignments.js" defer></script>
+<script src="transit-alignments.js?v=18" defer></script>
+<script src="archive-transit-alignments.js?v=18" defer></script>
+<script src="rail.js?v=18" defer></script>
+</head>
+<body class="route-page">
+<header class="header">
+  <div class="shell header-inner">
+    <a href="./" class="brand"><span class="brand-icon" aria-hidden="true">≋</span><span>Railway Time Atlas</span></a>
+    <div class="header-actions"><button class="nav" id="share-view" type="button">Share view</button><button class="nav" id="open-saved"><span aria-hidden="true">◇</span> My Rail Log <span id="saved-count">0</span></button></div>
+  </div>
+</header>
+<main class="shell">
+  <div class="route-intro">
+    <a class="back-link" id="back-to-atlas" href="./">All rail sections</a>
+    <h1 id="title">Railway section</h1>
+    <p id="route-subtitle" class="lede"></p>
+  </div>
+  <p id="route-not-found" hidden>This rail section is unavailable. <a href="./">Open the atlas</a></p>
+  <section class="atlas route-atlas" id="route-atlas" aria-label="Local railway map and route information" hidden>
+    <div class="map-card">
+      <div class="map-head">
+        <div><h2 id="map-title">Local route map</h2><p id="map-subtitle"></p></div>
+        <div class="map-controls"><output id="map-year">2026</output></div>
+      </div>
+      <div class="map-body" id="map-body">
+        <div id="street-map" aria-label="Detailed local map"></div>
+        <canvas id="map" role="img" aria-label="Archived railway and documented public transport alignments"></canvas>
+        <div class="compass" aria-hidden="true"><b>N</b><span>▲</span></div>
+        <div class="map-toolbar" aria-label="Map zoom">
+          <button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="center-map" aria-label="Fit routes on map" title="Fit routes on map">⌖</button>
+        </div>
+        <div class="map-caption">
+          <span id="route-map-key"></span><b id="route-map-status">Railway</b>
+          <i class="transit-key" aria-hidden="true"></i><b class="transit-key">Public transport</b>
+        </div>
+      </div>
+      <div class="map-head map-source-row">
+        <p id="alignment-note"></p>
+        <div class="route-map-settings">
+          <label class="route-year-control">Year <select id="route-year"></select></label>
+          <label id="map-transport-control" hidden><input id="show-map-transport" type="checkbox" checked> Public transport</label>
+        </div>
+      </div>
+    </div>
+    <aside class="rail-card" aria-label="Railway history and replacement public transport">
+      <article id="detail" class="detail" aria-label="Route details"></article>
+    </aside>
+  </section>
+  <section class="rail-card station-panel" id="station-panel" aria-labelledby="station-title" hidden>
+    <header class="station-header">
+      <div><h2 id="station-title" tabindex="-1">Stations and ridership</h2><p id="station-context"></p></div>
+      <span class="station-count" id="station-count"></span>
+    </header>
+    <div class="ridership-actions">
+      <details id="trends" class="disclosure">
+        <summary>Ridership trends</summary>
+        <div class="trend-controls">
+          <label>Station <select id="trend-station"></select></label>
+          <label>Measure <select id="trend-measure"></select></label>
+        </div>
+        <canvas id="trend-chart" role="img" aria-label="Station ridership chart"></canvas>
+        <p id="trend-summary" class="station-note" aria-live="polite"></p>
+      </details>
+      <button type="button" id="download-ridership" class="action">Download CSV</button>
+    </div>
+    <div class="station-table-wrap" tabindex="0" aria-label="Station ridership table, scroll horizontally">
+      <table>
+        <thead><tr><th scope="col">Station</th><th scope="col">Opening-year ridership</th><th scope="col">Ridership before suspension or closure</th></tr></thead>
+        <tbody id="station-rows"></tbody>
+      </table>
+    </div>
+    <p class="station-note">Figures specify whether they count boardings only or both boardings and alightings. Interchange totals may include several lines of the same operator. Where opening-year figures are unavailable, the earliest verified figures are shown when available.</p>
+  </section>
+  <footer class="footer" id="map-credits"><span>Japan Railway Time Atlas</span><span>Rail geometry from Japan’s Ministry of Land, Infrastructure, Transport and Tourism, <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html">National Land Numerical Information N05-24</a> (adapted for noncommercial use). Historical public transport geometry is labeled by source year. Station readings from the <a href="https://all-line-station.d.dooo.jp/index.html">All Lines and Stations directory</a>. Basemap by the <a href="https://www.gsi.go.jp/ENGLISH/">Geospatial Information Authority of Japan (GSI)</a>. Outline fallback by <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The English basemap uses bathymetric contours from the <a href="https://www.gebco.net/">GEBCO Digital Atlas</a>, published by BODC for IOC and IHO (2003), with Japan Coast Guard permission no. 292502. Shorelines use <cite>Vector Map Level 0 (VMAP0)</cite>, U.S. National Imagery and Mapping Agency, USGS Information Services, 1997.</span></footer>
+</main>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <div class="dialog-head"><h2 id="share-title">Share this view</h2><button id="close-share" aria-label="Close share dialog">×</button></div>
+  <label for="share-url">Link to the current route, year, and filters</label>
+  <input id="share-url" type="url" readonly>
+  <button class="action" id="copy-share" type="button">Copy link</button>
+  <p id="share-feedback" role="status"></p>
+</dialog>
+<dialog id="saved-dialog" aria-labelledby="saved-title">
+  <div class="dialog-head"><h2 id="saved-title">My Rail Log</h2><button id="close-saved" aria-label="Close rail log">×</button></div>
+  <div id="saved-list"></div>
+  <p class="storage-note">Your rail log is stored in this browser.</p>
+</dialog>
+</body>
+</html>

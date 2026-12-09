@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Explore discontinued and suspended rail sections in Japan, replacement transport, and historical station ridership.">
+<title>Japan Railway Time Atlas</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css?v=16">
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script src="national-network.js" defer></script>
+<script src="national-coast.js" defer></script>
+<script src="replacements.js?v=14" defer></script>
+<script src="cases.js" defer></script>
+<script src="station-archive.js" defer></script>
+<script src="station-history.js" defer></script>
+<script src="passenger-counts.js" defer></script>
+<script src="passenger-east.js" defer></script>
+<script src="passenger-sources.js" defer></script>
+<script src="english-names.js" defer></script>
+<script src="travel-data.js" defer></script>
+<script src="public-transport.js" defer></script>
+<script src="rail.js?v=18" defer></script>
+</head>
+<body>
+<header class="header">
+  <div class="shell header-inner">
+    <a href="./" class="brand"><span class="brand-icon" aria-hidden="true">≋</span><span>Railway Time Atlas</span></a>
+    <div class="header-actions"><button class="nav" id="share-view" type="button">Share view</button><button class="nav" id="open-saved"><span aria-hidden="true">◇</span> My Rail Log <span id="saved-count">0</span></button></div>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro" aria-labelledby="title">
+    <div>
+      <p class="eyebrow"><span></span> Japan</p>
+      <h1 id="title">Railway <span>Time Atlas</span></h1>
+      <p class="lede">Explore suspended and closed rail sections across Japan, with documented replacement transport and station ridership.</p>
+    </div>
+    <div class="intro-aside">
+      <div class="intro-period"><span>Years covered</span><strong id="period">1967 — 2026</strong></div>
+      <a class="character-art" href="https://maitetsupurestation.com/character/" target="_blank" rel="noopener noreferrer" aria-label="Hachiroku from Maitetsu – official character page">
+        <img src="https://maitetsupurestation.com/asset-img/content/character/01/stand01.png" alt="" width="83" height="132" decoding="async" referrerpolicy="no-referrer">
+        <span>© Lose</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="atlas" aria-label="Japan railway map and routes">
+    <div class="map-card">
+      <div class="map-head"><div><h2 id="map-title">Map of suspended and closed railways</h2><p id="map-subtitle">Service status checked December 8, 2026</p></div><div class="map-controls"><output id="map-year">2026</output></div></div>
+      <div class="map-body" id="map-body">
+        <div id="street-map" aria-label="Interactive street basemap"></div>
+        <canvas id="map" role="img" aria-label="Map of Japanese railways for the selected year. Select a route on the map or from the list to open its details."></canvas>
+        <div class="compass" aria-hidden="true"><b>N</b><span>▲</span></div>
+        <div class="map-toolbar" aria-label="Map zoom">
+          <button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="center-map" aria-label="Reset map" title="Reset map">⌖</button>
+        </div>
+        <div class="map-caption"><span></span> Closed <i class="suspension-key"></i> Suspended <i class="transit-key"></i><b class="transit-key">Public transport</b></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-heading">
+          <div><p class="eyebrow">Timeline</p><div class="year-line"><output id="year" for="year-slider">2026</output></div></div>
+          <div class="timeline-actions"><button id="play" aria-pressed="false"><span id="play-icon" aria-hidden="true">▶</span> <span id="play-label">Play</span></button></div>
+        </div>
+        <input id="year-slider" aria-label="Select year" type="range" min="1967" max="2026" value="2026">
+        <div class="year-marks" id="year-marks" aria-hidden="true"></div>
+        <div class="presets" aria-label="Jump to year">
+          <button data-year="1967">1967</button><button data-year="2011">2011</button><button data-year="2018">2018</button><button data-year="2026">2026</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="rail-card" id="rail-panel" aria-label="Routes and replacement transport">
+      <article id="detail" class="detail" aria-label="Route details"></article>
+    </aside>
+  </section>
+
+  <section class="rail-card directory" aria-labelledby="rail-title">
+      <div class="rail-top">
+        <h2 id="rail-title">Rail sections <span id="rail-count"></span></h2>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search routes or stations" placeholder="Route, station, or operator"></label>
+        <div class="directory-controls">
+          <label class="area-control">Area <select id="route-area">
+            <option value="japan">All Japan</option><option value="kyoto">Within 120 km of Kyoto</option>
+          </select></label>
+          <div class="filters" aria-label="Filter by rail status, replacement transport, or ridership">
+            <button data-filter="all" aria-pressed="true">All</button><button data-filter="suspended" aria-pressed="false">Suspended</button><button data-filter="closed" aria-pressed="false">Closed</button><button data-filter="transit" aria-pressed="false">Public transport</button><button data-filter="unverified" aria-pressed="false">No public transport record</button><button data-filter="passenger" aria-pressed="false">Ridership data</button>
+          </div>
+        </div>
+      </div>
+      <div id="routes" class="routes" aria-label="Route list"></div>
+  </section>
+
+  <footer class="footer" id="map-credits"><span>Japan Railway Time Atlas</span><span>Rail geometry from Japan’s Ministry of Land, Infrastructure, Transport and Tourism, <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html">National Land Numerical Information N05-24</a> (adapted for noncommercial use). Historical public transport geometry is labeled by source year. Station readings from the <a href="https://all-line-station.d.dooo.jp/index.html">All Lines and Stations directory</a>. Basemap by the <a href="https://www.gsi.go.jp/ENGLISH/">Geospatial Information Authority of Japan (GSI)</a>. Outline fallback by <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The English basemap uses bathymetric contours from the <a href="https://www.gebco.net/">GEBCO Digital Atlas</a>, published by BODC for IOC and IHO (2003), with Japan Coast Guard permission no. 292502. Shorelines use <cite>Vector Map Level 0 (VMAP0)</cite>, U.S. National Imagery and Mapping Agency, USGS Information Services, 1997.</span></footer>
+</main>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <div class="dialog-head"><h2 id="share-title">Share this view</h2><button id="close-share" aria-label="Close share dialog">×</button></div>
+  <label for="share-url">Link to the current route, year, and filters</label>
+  <input id="share-url" type="url" readonly>
+  <button class="action" id="copy-share" type="button">Copy link</button>
+  <p id="share-feedback" role="status"></p>
+</dialog>
+<dialog id="saved-dialog" aria-labelledby="saved-title">
+  <div class="dialog-head"><h2 id="saved-title">My Rail Log</h2><button id="close-saved" aria-label="Close rail log">×</button></div>
+  <div id="saved-list"></div>
+  <p class="storage-note">Your rail log is stored in this browser.</p>
+</dialog>
+</body>
+</html>
